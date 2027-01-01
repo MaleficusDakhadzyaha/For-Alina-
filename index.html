@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -35,40 +36,33 @@
             width: 100%;
             aspect-ratio: 1 / 1; /* Автоматический квадрат */
             background-color: #f3ece7;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             overflow: hidden;
         }
         .photo-box img {
-            position: absolute;
-            top: 0;
-            left: 0;
             width: 100%;
             height: 100%;
             object-fit: cover; /* Ровная обрезка по центру без искажений */
             display: block;
         }
-        .compliment-overlay {
-            position: relative;
-            z-index: 2;
-            margin: 20px;
-            padding: 16px 20px;
-            background: rgba(255, 255, 255, 0.85); /* Полупрозрачная подложка только под текстом */
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            border-radius: 16px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-            font-size: 18px;
-            line-height: 1.45;
-            text-align: center;
-            font-weight: 500;
-            color: #2c2523;
-        }
-        .controls {
-            padding: 16px 20px 20px;
+        .content-box {
+            padding: 20px;
             display: flex;
             flex-direction: column;
+            gap: 16px;
+        }
+        .compliment-text {
+            min-height: 110px; /* Чтобы кнопка не прыгала при разной длине текста */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 18px;
+            line-height: 1.45;
+            font-weight: 500;
+            color: #2c2523;
+            background-color: #fdf8f5;
+            padding: 16px;
+            border-radius: 16px;
         }
         button {
             background-color: #f4a28c;
@@ -93,9 +87,9 @@
 <div class="card">
     <div class="photo-box">
         <img id="pet-photo" src="1.jpg" alt="Питомец">
-        <div id="compliment-text" class="compliment-overlay">Нажми на кнопку, чтобы получить порцию тепла</div>
     </div>
-    <div class="controls">
+    <div class="content-box">
+        <div id="compliment-text" class="compliment-text">Нажми на кнопку, чтобы получить порцию тепла</div>
         <button onclick="generate()">Ещё комплимент ✨</button>
     </div>
 </div>
