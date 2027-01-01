@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #fdf8f5;
+            color: #3d3532;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(61, 53, 50, 0.08);
+            max-width: 420px;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .photo-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1; /* Автоматический квадрат */
+            background-color: #f3ece7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .photo-box img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Ровная обрезка по центру без искажений */
+            display: block;
+        }
+        .compliment-overlay {
+            position: relative;
+            z-index: 2;
+            margin: 20px;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.85); /* Полупрозрачная подложка только под текстом */
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            font-size: 18px;
+            line-height: 1.45;
+            text-align: center;
+            font-weight: 500;
+            color: #2c2523;
+        }
+        .controls {
+            padding: 16px 20px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        button {
+            background-color: #f4a28c;
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            padding: 16px 24px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button:active {
+            transform: scale(0.97);
+            background-color: #e88e76;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="photo-box">
+        <img id="pet-photo" src="1.jpg" alt="Питомец">
+        <div id="compliment-text" class="compliment-overlay">Нажми на кнопку, чтобы получить порцию тепла</div>
+    </div>
+    <div class="controls">
+        <button onclick="generate()">Ещё комплимент ✨</button>
+    </div>
+</div>
+
+<script>
+    // НАСТРОЙКА КОЛИЧЕСТВА ФОТОГРАФИЙ (поменяй число 10 на своё, если фото будет больше или меньше)
+    const totalPhotos = 10;
+
+    // МАССИВ 1: Начало фразы (20 вариантов)
+    const part1 = [
+        "Знаешь, ты сегодня просто",
+        "Хочется напомнить, что ты",
+        "В любой день ты остаёшься",
+        "Сложно не заметить, какая ты",
+        "Мне кажется, ты по-настоящему",
+        "Даже в самый пасмурный день ты",
+        "Ты удивительный человек — такая",
+        "Рядом с тобой сразу видно, какая ты",
+        "Просто факт: ты безумно",
+        "Кажется, у тебя талант быть",
+        "Не устану повторять, что ты",
+        "Как же здорово, что ты настолько",
+        "Порой я поражаюсь, какая ты",
+        "В тебе столько света, ты такая",
+        "Если описывать тебя одним словом, ты",
+        "Всегда восхищало, какая ты",
+        "Даже без особых поводов ты",
+        "Ты создаёшь вокруг себя уют, потому что ты",
+        "Наверное, ты и сама знаешь, какая ты",
+        "Хотелось бы, чтобы ты помнила: ты"
+    ];
+
+    // МАССИВ 2: Главный комплимент (20 вариантов)
+    const part2 = [
+        "милая и искренняя,",
+        "светлая и душевная,",
+        "нежная и внимательная,",
+        "очаровательная и живая,",
+        "тёплая и отзывчивая,",
+        "уютная и солнечная,",
+        "чуткая и добрая,",
+        "лёгкая и вдохновляющая,",
+        "настоящая и гармоничная,",
+        "заботливая и открытая,",
+        "прекрасная в каждой мелочи,",
+        "невероятно приятная в общении,",
+        "необыкновенно добрая сердцем,",
+        "потрясающе улыбчивая,",
+        "удивительно спокойная и мудрая,",
+        "волшебно обаятельная,",
+        "особенная и неповторимая,",
+        "лучезарная и позитивная,",
+        "трогательная и милая,",
+        "замечательная во всех смыслах,"
+    ];
+
+    // МАССИВ 3: Тёплое завершение (20 вариантов)
+    const part3 = [
+        "и рядом с тобой всегда легко на душе.",
+        "как самый тёплый весенний день.",
+        "и твоя улыбка моментально поднимает настроение.",
+        "что хочется просто пожелать тебе самого лучшего дня.",
+        "и этот мир с тобой становится чуточку добрее.",
+        "как уютный плед и чашка вкусного чая.",
+        "и с тобой приятно просто молчать или болтать обо всём.",
+        "что даже твои питомцы наверняка этим гордятся.",
+        "и ты заслуживаешь самых тёплых слов каждый день.",
+        "как редкий лучик солнца среди обычных будней.",
+        "и твоя энергия заряжает всё вокруг.",
+        "что рядом с тобой забываешь обо всей суете.",
+        "и каждая встреча с тобой оставляет приятное послевкусие.",
+        "как любимая песня, которую хочется слушать снова.",
+        "и пусть у тебя сегодня будет миллион поводов для улыбки.",
+        "что общение с тобой — это всегда маленький праздник.",
+        "и в тебе чувствуется какая-то особая магия.",
+        "как мягкое утро выходного дня.",
+        "и пусть всё задуманное у тебя легко получается.",
+        "что хочется просто сказать спасибо за то, какая ты есть."
+    ];
+
+    let lastPhotoIndex = -1;
+
+    function getRandomItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generate() {
+        // Собираем текст из 3 массивов
+        const text = `${getRandomItem(part1)} ${getRandomItem(part2)} ${getRandomItem(part3)}`;
+        document.getElementById("compliment-text").innerText = text;
+
+        // Выбираем случайное фото, чтобы оно не повторялось дважды подряд
+        let photoIndex;
+        do {
+            photoIndex = Math.floor(Math.random() * totalPhotos) + 1;
+        } while (photoIndex === lastPhotoIndex && totalPhotos > 1);
+        
+        lastPhotoIndex = photoIndex;
+        document.getElementById("pet-photo").src = `${photoIndex}.jpg`;
+    }
+</script>
+
+</body>
+</html>
